@@ -146,6 +146,13 @@
     color: #b8860b;
   }
 
+  .refeicao-detalhes {
+    margin-top: 8px;
+    font-size: 0.8em;
+    color: #555;
+    line-height: 1.4;
+  }
+
   .total-refeicoes {
     text-align: right;
     margin-top: 10px;
@@ -167,8 +174,8 @@
 </head>
 <body>
 <div class="container">
-  <h1>Calculadora de Ingestão Calórica</h1>
-  <p class="subtitle">Controle de peso — máximo/mínimo de calorias por dia</p>
+  <h1>Calculadora de Ingest&atilde;o Cal&oacute;rica</h1>
+  <p class="subtitle">Controle de peso &mdash; m&aacute;ximo/m&iacute;nimo de calorias por dia</p>
 
   <div class="grid">
     <div class="field">
@@ -184,9 +191,9 @@
       <input type="number" id="altura" min="1" placeholder="Ex: 175" value="175">
     </div>
     <div class="field">
-      <label for="atividade">Atividade Física</label>
+      <label for="atividade">Atividade F&iacute;sica</label>
       <select id="atividade">
-        <option value="1.2">SEDENTÁRIO (NENHUMA ATIVIDADE)</option>
+        <option value="1.2">SEDENT&Aacute;RIO (NENHUMA ATIVIDADE)</option>
         <option value="1.375">LEVEMENTE ATIVO (1-2 DIAS)</option>
         <option value="1.55">MODERADAMENTE ATIVO (3-5 DIAS)</option>
         <option value="1.725">MUITO ATIVO (6-7 DIAS)</option>
@@ -203,7 +210,7 @@
     </div>
   </div>
 
-  <div class="erro" id="erro">Preencha todos os campos com valores válidos maiores que zero.</div>
+  <div class="erro" id="erro">Preencha todos os campos com valores v&aacute;lidos maiores que zero.</div>
 
   <button class="btn-calcular" onclick="calcular()">Calcular</button>
 
@@ -211,11 +218,11 @@
     <div class="section-title">Resultados Gerais</div>
     <div class="cards">
       <div class="card">
-        <div class="label">Taxa Metabólica Basal</div>
+        <div class="label">Taxa Metab&oacute;lica Basal</div>
         <div class="valor" id="tmb">-</div>
       </div>
       <div class="card">
-        <div class="label">Gasto Calórico Diário Total</div>
+        <div class="label">Gasto Cal&oacute;rico Di&aacute;rio Total</div>
         <div class="valor" id="gastoTotal">-</div>
       </div>
       <div class="card">
@@ -224,15 +231,16 @@
       </div>
     </div>
 
-    <div class="section-title">Distribuição das Refeições</div>
+    <div class="section-title">Distribui&ccedil;&atilde;o das Refei&ccedil;&otilde;es</div>
     <div class="refeicoes">
       <div class="refeicao-card">
-        <div class="label">Café da Manhã</div>
+        <div class="label">Caf&eacute; da Manh&atilde;</div>
         <div class="valor" id="cafeDaManha">-</div>
       </div>
       <div class="refeicao-card">
-        <div class="label">Almoço</div>
+        <div class="label">Almo&ccedil;o</div>
         <div class="valor" id="almoco">-</div>
+        <div class="refeicao-detalhes" id="almocoDetalhes"></div>
       </div>
       <div class="refeicao-card">
         <div class="label">Lanche</div>
@@ -241,9 +249,10 @@
       <div class="refeicao-card">
         <div class="label">Jantar</div>
         <div class="valor" id="jantar">-</div>
+        <div class="refeicao-detalhes" id="jantarDetalhes"></div>
       </div>
     </div>
-    <div class="total-refeicoes">Total das refeições: <span id="totalRefeicoes">-</span> kcal</div>
+    <div class="total-refeicoes">Total das refei&ccedil;&otilde;es: <span id="totalRefeicoes">-</span> kcal</div>
   </div>
 </div>
 
@@ -274,11 +283,21 @@ function calcular() {
   // CALORIAS POR DIA = gastoTotal + ajuste da meta (-500, 0, +500)
   const caloriasPorDia = gastoTotal + ajusteMeta;
 
-  // Distribuição das refeições (percentuais fixos, arredondados para cima)
+  // Distribui&ccedil;&atilde;o das refei&ccedil;&otilde;es (percentuais fixos, arredondados para cima)
   const cafeDaManha = Math.ceil(caloriasPorDia * (21.201 / 100));
   const almoco = Math.ceil(caloriasPorDia * (33.333 / 100));
   const lanche = Math.ceil(caloriasPorDia * (15.135 / 100));
   const jantar = Math.ceil(caloriasPorDia * (30.27 / 100));
+
+  // C&aacute;lculo dos pesos (gramas) para Almo&ccedil;o e Jantar
+  // Arroz: 19,09% | Feij&atilde;o: 13,63% | Carne: 18,18%
+  const arrozAlmoco = Math.ceil(almoco * 0.1909);
+  const feijaoAlmoco = Math.ceil(almoco * 0.1363);
+  const carneAlmoco = Math.ceil(almoco * 0.1818);
+
+  const arrozJantar = Math.ceil(jantar * 0.1909);
+  const feijaoJantar = Math.ceil(jantar * 0.1363);
+  const carneJantar = Math.ceil(jantar * 0.1818);
 
   document.getElementById('tmb').textContent = tmb + ' kcal';
   document.getElementById('gastoTotal').textContent = gastoTotal + ' kcal';
@@ -289,10 +308,21 @@ function calcular() {
   document.getElementById('jantar').textContent = jantar + ' kcal';
   document.getElementById('totalRefeicoes').textContent = (cafeDaManha + almoco + lanche + jantar);
 
+  // Preenche os detalhes de Almo&ccedil;o e Jantar
+  document.getElementById('almocoDetalhes').innerHTML =
+    '<strong>Arroz:</strong> ' + arrozAlmoco + ' g<br>' +
+    '<strong>Feij&atilde;o:</strong> ' + feijaoAlmoco + ' g<br>' +
+    '<strong>Carne:</strong> ' + carneAlmoco + ' g';
+
+  document.getElementById('jantarDetalhes').innerHTML =
+    '<strong>Arroz:</strong> ' + arrozJantar + ' g<br>' +
+    '<strong>Feij&atilde;o:</strong> ' + feijaoJantar + ' g<br>' +
+    '<strong>Carne:</strong> ' + carneJantar + ' g';
+
   resultadosEl.classList.add('show');
 }
 
-// Calcula automaticamente ao carregar a página com os valores padrão
+// Calcula automaticamente ao carregar a p&aacute;gina com os valores padr&atilde;o
 window.onload = calcular;
 </script>
 </body>
