@@ -6,76 +6,313 @@
 <title>Calculadora de Calorias - Controle de Peso</title>
 <meta name="theme-color" content="#1e3c72">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
 <style>
   * { box-sizing: border-box; }
   body {
     font-family: 'Segoe UI', Arial, sans-serif;
     background: linear-gradient(135deg, #1e3c72, #2a5298);
-    min-height: 100vh; margin: 0; padding: 30px 15px;
-    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 30px 15px;
+    display: flex;
+    justify-content: center;
   }
   .container {
-    background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-    max-width: 520px; width: 100%; padding: 30px 35px 40px; text-align: center;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    max-width: 900px;
+    width: 100%;
+    padding: 30px 35px 40px;
   }
-  h1 { color: #1e3c72; font-size: 1.5em; margin-bottom: 5px; }
-  .subtitle { color: #666; margin-bottom: 28px; font-size: 0.95em; }
-  .opcoes { display: grid; gap: 14px; }
-  .opcao {
-    display: block; padding: 18px; border: 2px solid #2a5298; border-radius: 12px;
-    color: #1e3c72; text-decoration: none; font-weight: 700; font-size: 1.1em;
-    background: #f4f7fc;
+  h1 { text-align: center; color: #1e3c72; font-size: 1.6em; margin-bottom: 5px; }
+  .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 0.95em; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-weight: 600; color: #1e3c72; margin-bottom: 6px; font-size: 0.9em; }
+  .hint { font-size: 0.8em; color: #888; margin-top: 4px; }
+  input, select {
+    padding: 10px 12px; border: 2px solid #d0d7e2; border-radius: 8px;
+    font-size: 1em; transition: border-color 0.2s; background: #fff; color: #222;
   }
-  .opcao:hover { background: #e3ebf7; }
-  .opcao small { display: block; font-weight: 400; color: #666; font-size: 0.82em; margin-top: 4px; }
-  .automatico { margin-top: 20px; font-size: 0.92em; }
-  .automatico a { color: #2a5298; font-weight: 600; }
+  input:focus, select:focus { outline: none; border-color: #2a5298; }
+  input:disabled, select:disabled { background: #eef1f6; color: #999; }
+  .acoes { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .btn-secundario {
+    flex: 1; min-width: 180px; padding: 11px; background: #f4f7fc; color: #1e3c72;
+    border: 2px solid #2a5298; border-radius: 10px; font-size: 0.98em;
+    font-weight: 600; cursor: pointer;
+  }
+  .btn-secundario:hover { background: #e3ebf7; }
+  .resultados { margin-top: 35px; display: none; }
+  .resultados.show { display: block; }
+  .section-title {
+    color: #1e3c72; font-size: 1.15em; margin: 25px 0 12px;
+    border-bottom: 2px solid #e0e6f0; padding-bottom: 6px;
+  }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+  @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    background: #f4f7fc; border: 1px solid #e0e6f0; border-radius: 10px;
+    padding: 16px; text-align: center;
+  }
+  .card .label { font-size: 0.85em; color: #666; margin-bottom: 6px; }
+  .card .valor { font-size: 1.5em; font-weight: 700; color: #2a5298; }
+  .card .detalhe { font-size: 0.85em; color: #555; margin-top: 6px; line-height: 1.4; }
+  .refeicoes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+  @media (max-width: 640px) { .refeicoes { grid-template-columns: 1fr 1fr; } }
+  .refeicao-card {
+    background: #fff8e6; border: 1px solid #f0e0b0; border-radius: 10px;
+    padding: 14px; text-align: center;
+  }
+  .refeicao-card .label { font-size: 0.85em; color: #7a6423; margin-bottom: 6px; }
+  .refeicao-kcal { display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .refeicao-kcal input {
+    width: 92px; padding: 5px 6px; text-align: center;
+    font-size: 1.25em; font-weight: 700; color: #b8860b;
+    border: 2px solid #f0e0b0; border-radius: 8px; background: #fffdf5;
+  }
+  .refeicao-kcal .unidade { font-weight: 700; color: #b8860b; }
+  .refeicao-percentual { margin-top: 6px; font-size: 0.85em; color: #7a6423; }
+  .btn-desfixar {
+    margin-top: 7px; padding: 3px 8px; background: none; cursor: pointer;
+    border: 1px solid #d9bd6a; border-radius: 999px; color: #7a6423;
+    font-size: 0.78em; font-weight: 600; display: none;
+  }
+  .btn-desfixar.show { display: inline-block; }
+  .btn-desfixar:hover { background: #fff3cd; }
+  .refeicao-detalhes { margin-top: 8px; font-size: 0.8em; color: #555; line-height: 1.5; text-align: left; }
+  .refeicoes-acoes {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap; margin-top: 10px;
+  }
+  .total-refeicoes { font-size: 0.9em; color: #666; }
+  .btn-reset-refeicoes {
+    padding: 7px 12px; background: #f4f7fc; color: #1e3c72;
+    border: 2px solid #2a5298; border-radius: 8px;
+    font-size: 0.88em; font-weight: 600; cursor: pointer;
+  }
+  .btn-reset-refeicoes:hover { background: #e3ebf7; }
+  .erro {
+    background: #ffe6e6; border: 1px solid #ff9999; color: #b30000;
+    padding: 10px 15px; border-radius: 8px; margin-top: 15px; display: none;
+  }
+  .erro.show { display: block; }
+  .alerta {
+    background: #fff3cd; border: 1px solid #e6c65c; color: #7a5b00;
+    padding: 12px 15px; border-radius: 8px; margin-top: 18px; display: none; line-height: 1.45;
+  }
+  .alerta.show { display: block; }
+  .historico-lista { list-style: none; padding: 0; margin: 12px 0; }
+  .historico-lista li {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; border: 1px solid #e0e6f0; border-radius: 8px; margin-bottom: 8px;
+    background: #f4f7fc; font-size: 0.95em;
+  }
+  .btn-apagar {
+    background: none; border: none; color: #b30000; cursor: pointer;
+    font-size: 0.9em; font-weight: 600;
+  }
+  .grafico { width: 100%; height: auto; display: none; margin-top: 10px; }
+  .grafico.show { display: block; }
+  .vazio { color: #888; font-size: 0.9em; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; max-width: none; }
+    .acoes, .historico-form, .btn-apagar,
+    .btn-desfixar, .btn-reset-refeicoes { display: none !important; }
+    .refeicao-kcal input { border: none; background: transparent; }
+    .resultados { display: block !important; }
+  }
+  .troca-versao { text-align: center; margin: 28px 0 0; font-size: 0.92em; }
+  .troca-versao a { color: #2a5298; font-weight: 600; }
+  @media print { .troca-versao { display: none !important; } }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>Calculadora de Ingestão Calórica</h1>
-  <p class="subtitle">Escolha a versão para o seu aparelho</p>
-  <div class="opcoes">
-    <a class="opcao" href="pc/" id="opcaoPc">Computador<small>Tela larga, resultados lado a lado</small></a>
-    <a class="opcao" href="mobile/" id="opcaoMobile">Celular<small>Coluna única, campos grandes para tocar</small></a>
+  <p class="subtitle">Controle de peso — máximo/mínimo de calorias por dia</p>
+
+  <div class="grid">
+    <div class="field">
+      <label for="sexo">Sexo</label>
+      <select id="sexo">
+        <option value="homem">HOMEM</option>
+        <option value="mulher">MULHER</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="idade">Idade (anos)</label>
+      <input type="number" inputmode="numeric" id="idade" min="5" max="110" placeholder="Ex: 26" value="26">
+    </div>
+    <div class="field">
+      <label for="peso">Peso (kg)</label>
+      <input type="number" inputmode="decimal" id="peso" min="20" max="400" step="0.1" placeholder="Ex: 84" value="84">
+    </div>
+    <div class="field">
+      <label for="altura">Altura (cm)</label>
+      <input type="number" inputmode="decimal" id="altura" min="80" max="250" placeholder="Ex: 175" value="175">
+    </div>
+    <div class="field">
+      <label for="atividade">Atividade Física</label>
+      <select id="atividade">
+        <option value="1.2">SEDENTÁRIO (NENHUMA ATIVIDADE)</option>
+        <option value="1.375">LEVEMENTE ATIVO (1-2 DIAS)</option>
+        <option value="1.55">MODERADAMENTE ATIVO (3-5 DIAS)</option>
+        <option value="1.725">MUITO ATIVO (6-7 DIAS)</option>
+        <option value="1.9">ATLETA (2x DIA)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="meta">Meta</label>
+      <select id="meta">
+        <option value="perder">PERDER PESO</option>
+        <option value="manter">MANTER PESO</option>
+        <option value="ganhar">GANHAR PESO</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="ritmo">Ritmo (kg por semana)</label>
+      <select id="ritmo">
+        <option value="0.25">0,25 kg/semana (leve)</option>
+        <option value="0.5" selected>0,5 kg/semana (moderado)</option>
+        <option value="0.75">0,75 kg/semana (rápido)</option>
+        <option value="1">1 kg/semana (muito rápido)</option>
+      </select>
+      <span class="hint" id="ritmoHint"></span>
+    </div>
+    <div class="field">
+      <label for="pesoAlvo">Peso alvo (kg, opcional)</label>
+      <input type="number" inputmode="decimal" id="pesoAlvo" min="20" max="400" step="0.1" placeholder="Ex: 75">
+      <span class="hint">Para estimar o tempo até chegar lá.</span>
+    </div>
   </div>
-  <p class="automatico"><a href="#" id="opcaoAutomatico">Detectar automaticamente</a></p>
+
+  <div class="erro" id="erro"></div>
+
+  <div class="resultados" id="resultados">
+    <div class="section-title">Resultados Gerais</div>
+    <div class="cards">
+      <div class="card">
+        <div class="label">Taxa Metabólica Basal</div>
+        <div class="valor" id="tmb">-</div>
+      </div>
+      <div class="card">
+        <div class="label">Gasto Calórico Diário Total</div>
+        <div class="valor" id="gastoTotal">-</div>
+      </div>
+      <div class="card">
+        <div class="label">Calorias por Dia (Meta)</div>
+        <div class="valor" id="caloriasPorDia">-</div>
+        <div class="detalhe" id="ajusteDetalhe"></div>
+      </div>
+      <div class="card">
+        <div class="label">IMC</div>
+        <div class="valor" id="imc">-</div>
+        <div class="detalhe" id="imcDetalhe"></div>
+      </div>
+      <div class="card">
+        <div class="label">Faixa de Peso Saudável</div>
+        <div class="valor" id="faixaPeso">-</div>
+        <div class="detalhe">IMC entre 18,5 e 24,9 para a sua altura.</div>
+      </div>
+      <div class="card">
+        <div class="label">Tempo até o Peso Alvo</div>
+        <div class="valor" id="tempoAlvo">-</div>
+        <div class="detalhe" id="tempoAlvoDetalhe"></div>
+      </div>
+    </div>
+
+    <div class="section-title">Distribuição das Refeições</div>
+    <p class="hint">Edite as kcal de uma refeição para fixá-la nesse valor; as refeições não fixadas se redistribuem para o total fechar a meta. O percentual de cada refeição aparece abaixo das kcal.</p>
+    <div class="refeicoes">
+      <div class="refeicao-card">
+        <div class="label">Café da Manhã</div>
+        <div class="refeicao-kcal">
+          <input type="number" inputmode="numeric" id="kcalCafe" min="0" step="1" aria-label="Kcal do café da manhã">
+          <span class="unidade">kcal</span>
+        </div>
+        <div class="refeicao-percentual" id="pctCafeValor">-</div>
+        <button class="btn-desfixar" id="desfixarCafe" type="button">Desfixar</button>
+      </div>
+      <div class="refeicao-card">
+        <div class="label">Almoço</div>
+        <div class="refeicao-kcal">
+          <input type="number" inputmode="numeric" id="kcalAlmoco" min="0" step="1" aria-label="Kcal do almoço">
+          <span class="unidade">kcal</span>
+        </div>
+        <div class="refeicao-percentual" id="pctAlmocoValor">-</div>
+        <button class="btn-desfixar" id="desfixarAlmoco" type="button">Desfixar</button>
+        <div class="refeicao-detalhes" id="almocoDetalhes"></div>
+      </div>
+      <div class="refeicao-card">
+        <div class="label">Lanche</div>
+        <div class="refeicao-kcal">
+          <input type="number" inputmode="numeric" id="kcalLanche" min="0" step="1" aria-label="Kcal do lanche">
+          <span class="unidade">kcal</span>
+        </div>
+        <div class="refeicao-percentual" id="pctLancheValor">-</div>
+        <button class="btn-desfixar" id="desfixarLanche" type="button">Desfixar</button>
+      </div>
+      <div class="refeicao-card">
+        <div class="label">Jantar</div>
+        <div class="refeicao-kcal">
+          <input type="number" inputmode="numeric" id="kcalJantar" min="0" step="1" aria-label="Kcal do jantar">
+          <span class="unidade">kcal</span>
+        </div>
+        <div class="refeicao-percentual" id="pctJantarValor">-</div>
+        <button class="btn-desfixar" id="desfixarJantar" type="button">Desfixar</button>
+        <div class="refeicao-detalhes" id="jantarDetalhes"></div>
+      </div>
+    </div>
+    <div class="alerta" id="alertaRefeicoes"></div>
+    <div class="refeicoes-acoes">
+      <div class="total-refeicoes">Total das refeições: <span id="totalRefeicoes">-</span> kcal</div>
+      <button class="btn-reset-refeicoes" id="btnResetRefeicoes" type="button">Voltar à distribuição padrão (21/33/15/31)</button>
+    </div>
+
+    <div class="acoes">
+      <button class="btn-secundario" id="btnCopiar" type="button">Copiar resumo</button>
+      <button class="btn-secundario" id="btnImprimir" type="button">Imprimir</button>
+    </div>
+    <p class="hint" id="copiarHint"></p>
+  </div>
+
+  <div class="section-title">Histórico de Peso</div>
+  <div class="grid historico-form">
+    <div class="field">
+      <label for="histData">Data</label>
+      <input type="date" id="histData">
+    </div>
+    <div class="field">
+      <label for="histPeso">Peso (kg)</label>
+      <input type="number" inputmode="decimal" id="histPeso" min="20" max="400" step="0.1" placeholder="Ex: 84">
+    </div>
+  </div>
+  <div class="acoes historico-form">
+    <button class="btn-secundario" id="btnHistAdicionar" type="button">Registrar peso</button>
+    <button class="btn-secundario" id="btnHistUsar" type="button">Usar peso mais recente no cálculo</button>
+  </div>
+  <svg class="grafico" id="graficoPeso" viewBox="0 0 600 220" role="img" aria-label="Gráfico de evolução do peso"></svg>
+  <ul class="historico-lista" id="historicoLista"></ul>
+  <p class="vazio" id="historicoVazio">Nenhum peso registrado ainda.</p>
+
+  <p class="troca-versao">
+    <a href="../mobile/" id="linkTrocarVersao">Versão celular</a> ·
+    <a href="../?escolher=1" id="linkEscolherVersao">Escolher versão</a>
+  </p>
 </div>
-<script src="comum.js"></script>
 <script>
-(function () {
-  'use strict';
-  var CHAVE = 'calculadora-calorias-versao';
-  function manual() {
-    try { return localStorage.getItem(CHAVE); } catch (e) { return null; }
-  }
-  function guardar(v) {
-    try {
-      if (v) localStorage.setItem(CHAVE, v); else localStorage.removeItem(CHAVE);
-    } catch (e) {}
-  }
-  function detectado() {
-    return detectarAparelho(navigator, window.innerWidth);
-  }
-  document.getElementById('opcaoPc').addEventListener('click', function () { guardar('pc'); });
-  document.getElementById('opcaoMobile').addEventListener('click', function () { guardar('mobile'); });
-  document.getElementById('opcaoAutomatico').addEventListener('click', function (ev) {
-    ev.preventDefault();
-    guardar(null);
-    location.replace(decidirVersao(null, detectado()) + '/');
+  window.CALCULADORA_OPCOES = { sw: '../sw.js' };
+  document.getElementById('linkTrocarVersao').addEventListener('click', function () {
+    try { localStorage.setItem('calculadora-calorias-versao', 'mobile'); } catch (e) {}
   });
-  // Redireciona sozinho, salvo quando a pessoa pediu para escolher (?escolher=1)
-  var querEscolher = /[?&]escolher=1/.test(location.search);
-  if (!querEscolher) {
-    location.replace(decidirVersao(manual(), detectado()) + '/');
-  }
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
-  }
-})();
 </script>
+<script src="../comum.js"></script>
 </body>
 </html>
