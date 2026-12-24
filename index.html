@@ -41,12 +41,6 @@
   }
   input:focus, select:focus { outline: none; border-color: #2a5298; }
   input:disabled, select:disabled { background: #eef1f6; color: #999; }
-  .btn-calcular {
-    display: block; width: 100%; margin-top: 25px; padding: 14px;
-    background: #2a5298; color: #fff; border: none; border-radius: 10px;
-    font-size: 1.1em; font-weight: 600; cursor: pointer; transition: background 0.2s;
-  }
-  .btn-calcular:hover { background: #1e3c72; }
   .acoes { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
   .btn-secundario {
     flex: 1; min-width: 180px; padding: 11px; background: #f4f7fc; color: #1e3c72;
@@ -129,7 +123,7 @@
   @media print {
     body { background: #fff; padding: 0; }
     .container { box-shadow: none; max-width: none; }
-    .btn-calcular, .acoes, .historico-form, .btn-apagar,
+    .acoes, .historico-form, .btn-apagar,
     .btn-desfixar, .btn-reset-refeicoes { display: none !important; }
     .refeicao-kcal input { border: none; background: transparent; }
     .resultados { display: block !important; }
@@ -197,8 +191,6 @@
   </div>
 
   <div class="erro" id="erro"></div>
-
-  <button class="btn-calcular" id="btnCalcular" type="button">Calcular</button>
 
   <div class="resultados" id="resultados">
     <div class="section-title">Resultados Gerais</div>
@@ -319,10 +311,11 @@ function calcularTMB(sexo, peso, altura, idade) {
   return Math.ceil((10 * peso) + (6.25 * altura) - (5 * idade) + ajusteSexo);
 }
 
-// Ajuste diário pelo ritmo: 1 kg ≈ 7700 kcal; ritmo kg/semana -> kcal/dia
+// Ajuste diário pelo ritmo: 1 kg ≈ 7000 kcal; ritmo kg/semana -> kcal/dia
+// (0,25 kg/semana = 250 kcal/dia; 0,5 = 500; 0,75 = 750; 1 = 1000)
 function ajustePorRitmo(meta, ritmo) {
   if (meta === 'manter') return 0;
-  var kcalDia = Math.round(ritmo * 7700 / 7);
+  var kcalDia = Math.round(ritmo * 7000 / 7);
   return (meta === 'perder') ? -kcalDia : kcalDia;
 }
 
@@ -709,8 +702,6 @@ if (typeof document !== 'undefined') {
       el(id).addEventListener('input', function () { calcular(false); });
       el(id).addEventListener('change', function () { calcular(false); });
     });
-    el('btnCalcular').addEventListener('click', function () { calcular(true); });
-
     // Editar as kcal de uma refeição fixa aquela refeição; as livres se
     // redistribuem. Limpar o campo e sair dele desfixa a refeição.
     var timerRefeicao = null;
