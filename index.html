@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calculadora de Calorias - Controle de Peso</title>
+<meta name="theme-color" content="#1e3c72">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -23,159 +27,119 @@
     width: 100%;
     padding: 30px 35px 40px;
   }
-  h1 {
-    text-align: center;
-    color: #1e3c72;
-    font-size: 1.6em;
-    margin-bottom: 5px;
-  }
-  .subtitle {
-    text-align: center;
-    color: #666;
-    margin-bottom: 30px;
-    font-size: 0.95em;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-  @media (max-width: 640px) {
-    .grid { grid-template-columns: 1fr; }
-  }
-  .field {
-    display: flex;
-    flex-direction: column;
-  }
-  label {
-    font-weight: 600;
-    color: #1e3c72;
-    margin-bottom: 6px;
-    font-size: 0.9em;
-  }
+  h1 { text-align: center; color: #1e3c72; font-size: 1.6em; margin-bottom: 5px; }
+  .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 0.95em; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-weight: 600; color: #1e3c72; margin-bottom: 6px; font-size: 0.9em; }
+  .hint { font-size: 0.8em; color: #888; margin-top: 4px; }
   input, select {
-    padding: 10px 12px;
-    border: 2px solid #d0d7e2;
-    border-radius: 8px;
-    font-size: 1em;
-    transition: border-color 0.2s;
+    padding: 10px 12px; border: 2px solid #d0d7e2; border-radius: 8px;
+    font-size: 1em; transition: border-color 0.2s; background: #fff; color: #222;
   }
-  input:focus, select:focus {
-    outline: none;
-    border-color: #2a5298;
-  }
+  input:focus, select:focus { outline: none; border-color: #2a5298; }
+  input:disabled, select:disabled { background: #eef1f6; color: #999; }
   .btn-calcular {
-    display: block;
-    width: 100%;
-    margin-top: 25px;
-    padding: 14px;
-    background: #2a5298;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 1.1em;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s;
+    display: block; width: 100%; margin-top: 25px; padding: 14px;
+    background: #2a5298; color: #fff; border: none; border-radius: 10px;
+    font-size: 1.1em; font-weight: 600; cursor: pointer; transition: background 0.2s;
   }
   .btn-calcular:hover { background: #1e3c72; }
-
-  .resultados {
-    margin-top: 35px;
-    display: none;
+  .acoes { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .btn-secundario {
+    flex: 1; min-width: 180px; padding: 11px; background: #f4f7fc; color: #1e3c72;
+    border: 2px solid #2a5298; border-radius: 10px; font-size: 0.98em;
+    font-weight: 600; cursor: pointer;
   }
+  .btn-secundario:hover { background: #e3ebf7; }
+  .resultados { margin-top: 35px; display: none; }
   .resultados.show { display: block; }
-
   .section-title {
-    color: #1e3c72;
-    font-size: 1.15em;
-    margin: 25px 0 12px;
-    border-bottom: 2px solid #e0e6f0;
-    padding-bottom: 6px;
+    color: #1e3c72; font-size: 1.15em; margin: 25px 0 12px;
+    border-bottom: 2px solid #e0e6f0; padding-bottom: 6px;
   }
-
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-  }
-  @media (max-width: 640px) {
-    .cards { grid-template-columns: 1fr; }
-  }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+  @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
   .card {
-    background: #f4f7fc;
-    border: 1px solid #e0e6f0;
-    border-radius: 10px;
-    padding: 16px;
-    text-align: center;
+    background: #f4f7fc; border: 1px solid #e0e6f0; border-radius: 10px;
+    padding: 16px; text-align: center;
   }
-  .card .label {
-    font-size: 0.85em;
-    color: #666;
-    margin-bottom: 6px;
-  }
-  .card .valor {
-    font-size: 1.5em;
-    font-weight: 700;
-    color: #2a5298;
-  }
-
-  .refeicoes {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-  }
-  @media (max-width: 640px) {
-    .refeicoes { grid-template-columns: 1fr 1fr; }
-  }
+  .card .label { font-size: 0.85em; color: #666; margin-bottom: 6px; }
+  .card .valor { font-size: 1.5em; font-weight: 700; color: #2a5298; }
+  .card .detalhe { font-size: 0.85em; color: #555; margin-top: 6px; line-height: 1.4; }
+  .refeicoes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+  @media (max-width: 640px) { .refeicoes { grid-template-columns: 1fr 1fr; } }
   .refeicao-card {
-    background: #fff8e6;
-    border: 1px solid #f0e0b0;
-    border-radius: 10px;
-    padding: 14px;
-    text-align: center;
+    background: #fff8e6; border: 1px solid #f0e0b0; border-radius: 10px;
+    padding: 14px; text-align: center;
   }
-  .refeicao-card .label {
-    font-size: 0.85em;
-    color: #7a6423;
-    margin-bottom: 6px;
+  .refeicao-card .label { font-size: 0.85em; color: #7a6423; margin-bottom: 6px; }
+  .refeicao-kcal { display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .refeicao-kcal input {
+    width: 92px; padding: 5px 6px; text-align: center;
+    font-size: 1.25em; font-weight: 700; color: #b8860b;
+    border: 2px solid #f0e0b0; border-radius: 8px; background: #fffdf5;
   }
-  .refeicao-card .valor {
-    font-size: 1.3em;
-    font-weight: 700;
-    color: #b8860b;
+  .refeicao-kcal .unidade { font-weight: 700; color: #b8860b; }
+  .refeicao-percentual { margin-top: 6px; font-size: 0.85em; color: #7a6423; }
+  .btn-desfixar {
+    margin-top: 7px; padding: 3px 8px; background: none; cursor: pointer;
+    border: 1px solid #d9bd6a; border-radius: 999px; color: #7a6423;
+    font-size: 0.78em; font-weight: 600; display: none;
   }
-
-  .refeicao-detalhes {
-    margin-top: 8px;
-    font-size: 0.8em;
-    color: #555;
-    line-height: 1.4;
+  .btn-desfixar.show { display: inline-block; }
+  .btn-desfixar:hover { background: #fff3cd; }
+  .refeicao-detalhes { margin-top: 8px; font-size: 0.8em; color: #555; line-height: 1.5; text-align: left; }
+  .refeicoes-acoes {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap; margin-top: 10px;
   }
-
-  .total-refeicoes {
-    text-align: right;
-    margin-top: 10px;
-    font-size: 0.9em;
-    color: #666;
+  .total-refeicoes { font-size: 0.9em; color: #666; }
+  .btn-reset-refeicoes {
+    padding: 7px 12px; background: #f4f7fc; color: #1e3c72;
+    border: 2px solid #2a5298; border-radius: 8px;
+    font-size: 0.88em; font-weight: 600; cursor: pointer;
   }
-
+  .btn-reset-refeicoes:hover { background: #e3ebf7; }
   .erro {
-    background: #ffe6e6;
-    border: 1px solid #ff9999;
-    color: #b30000;
-    padding: 10px 15px;
-    border-radius: 8px;
-    margin-top: 15px;
-    display: none;
+    background: #ffe6e6; border: 1px solid #ff9999; color: #b30000;
+    padding: 10px 15px; border-radius: 8px; margin-top: 15px; display: none;
   }
   .erro.show { display: block; }
+  .alerta {
+    background: #fff3cd; border: 1px solid #e6c65c; color: #7a5b00;
+    padding: 12px 15px; border-radius: 8px; margin-top: 18px; display: none; line-height: 1.45;
+  }
+  .alerta.show { display: block; }
+  .historico-lista { list-style: none; padding: 0; margin: 12px 0; }
+  .historico-lista li {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; border: 1px solid #e0e6f0; border-radius: 8px; margin-bottom: 8px;
+    background: #f4f7fc; font-size: 0.95em;
+  }
+  .btn-apagar {
+    background: none; border: none; color: #b30000; cursor: pointer;
+    font-size: 0.9em; font-weight: 600;
+  }
+  .grafico { width: 100%; height: auto; display: none; margin-top: 10px; }
+  .grafico.show { display: block; }
+  .vazio { color: #888; font-size: 0.9em; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; max-width: none; }
+    .btn-calcular, .acoes, .historico-form, .btn-apagar,
+    .btn-desfixar, .btn-reset-refeicoes { display: none !important; }
+    .refeicao-kcal input { border: none; background: transparent; }
+    .resultados { display: block !important; }
+  }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>Calculadora de Ingest&atilde;o Cal&oacute;rica</h1>
-  <p class="subtitle">Controle de peso &mdash; m&aacute;ximo/m&iacute;nimo de calorias por dia</p>
+  <h1>Calculadora de Ingestão Calórica</h1>
+  <p class="subtitle">Controle de peso — máximo/mínimo de calorias por dia</p>
 
   <div class="grid">
     <div class="field">
@@ -187,154 +151,652 @@
     </div>
     <div class="field">
       <label for="idade">Idade (anos)</label>
-      <input type="number" id="idade" min="1" max="120" placeholder="Ex: 26" value="26">
+      <input type="number" id="idade" min="5" max="110" placeholder="Ex: 26" value="26">
     </div>
     <div class="field">
       <label for="peso">Peso (kg)</label>
-      <input type="number" id="peso" min="1" step="0.1" placeholder="Ex: 84" value="84">
+      <input type="number" id="peso" min="20" max="400" step="0.1" placeholder="Ex: 84" value="84">
     </div>
     <div class="field">
       <label for="altura">Altura (cm)</label>
-      <input type="number" id="altura" min="1" placeholder="Ex: 175" value="175">
+      <input type="number" id="altura" min="80" max="250" placeholder="Ex: 175" value="175">
     </div>
     <div class="field">
-      <label for="atividade">Atividade F&iacute;sica</label>
+      <label for="atividade">Atividade Física</label>
       <select id="atividade">
-        <option value="1.2">SEDENT&Aacute;RIO (NENHUMA ATIVIDADE)</option>
+        <option value="1.2">SEDENTÁRIO (NENHUMA ATIVIDADE)</option>
         <option value="1.375">LEVEMENTE ATIVO (1-2 DIAS)</option>
         <option value="1.55">MODERADAMENTE ATIVO (3-5 DIAS)</option>
         <option value="1.725">MUITO ATIVO (6-7 DIAS)</option>
         <option value="1.9">ATLETA (2x DIA)</option>
       </select>
     </div>
-    <div class="field" style="grid-column: 1 / -1;">
+    <div class="field">
       <label for="meta">Meta</label>
       <select id="meta">
-        <option value="-500">PERDER PESO</option>
-        <option value="0">MANTER PESO</option>
-        <option value="500">GANHAR PESO</option>
+        <option value="perder">PERDER PESO</option>
+        <option value="manter">MANTER PESO</option>
+        <option value="ganhar">GANHAR PESO</option>
       </select>
+    </div>
+    <div class="field">
+      <label for="ritmo">Ritmo (kg por semana)</label>
+      <select id="ritmo">
+        <option value="0.25">0,25 kg/semana (leve)</option>
+        <option value="0.5" selected>0,5 kg/semana (moderado)</option>
+        <option value="0.75">0,75 kg/semana (rápido)</option>
+        <option value="1">1 kg/semana (muito rápido)</option>
+      </select>
+      <span class="hint" id="ritmoHint"></span>
+    </div>
+    <div class="field">
+      <label for="pesoAlvo">Peso alvo (kg, opcional)</label>
+      <input type="number" id="pesoAlvo" min="20" max="400" step="0.1" placeholder="Ex: 75">
+      <span class="hint">Para estimar o tempo até chegar lá.</span>
     </div>
   </div>
 
-  <div class="erro" id="erro">Preencha todos os campos com valores v&aacute;lidos maiores que zero.</div>
+  <div class="erro" id="erro"></div>
 
-  <button class="btn-calcular" onclick="calcular()">Calcular</button>
+  <button class="btn-calcular" id="btnCalcular" type="button">Calcular</button>
 
   <div class="resultados" id="resultados">
     <div class="section-title">Resultados Gerais</div>
     <div class="cards">
       <div class="card">
-        <div class="label">Taxa Metab&oacute;lica Basal</div>
+        <div class="label">Taxa Metabólica Basal</div>
         <div class="valor" id="tmb">-</div>
       </div>
       <div class="card">
-        <div class="label">Gasto Cal&oacute;rico Di&aacute;rio Total</div>
+        <div class="label">Gasto Calórico Diário Total</div>
         <div class="valor" id="gastoTotal">-</div>
       </div>
       <div class="card">
         <div class="label">Calorias por Dia (Meta)</div>
         <div class="valor" id="caloriasPorDia">-</div>
+        <div class="detalhe" id="ajusteDetalhe"></div>
+      </div>
+      <div class="card">
+        <div class="label">IMC</div>
+        <div class="valor" id="imc">-</div>
+        <div class="detalhe" id="imcDetalhe"></div>
+      </div>
+      <div class="card">
+        <div class="label">Faixa de Peso Saudável</div>
+        <div class="valor" id="faixaPeso">-</div>
+        <div class="detalhe">IMC entre 18,5 e 24,9 para a sua altura.</div>
+      </div>
+      <div class="card">
+        <div class="label">Tempo até o Peso Alvo</div>
+        <div class="valor" id="tempoAlvo">-</div>
+        <div class="detalhe" id="tempoAlvoDetalhe"></div>
       </div>
     </div>
 
-    <div class="section-title">Distribui&ccedil;&atilde;o das Refei&ccedil;&otilde;es</div>
+    <div class="section-title">Distribuição das Refeições</div>
+    <p class="hint">Edite as kcal de uma refeição para fixá-la nesse valor; as refeições não fixadas se redistribuem para o total fechar a meta. O percentual de cada refeição aparece abaixo das kcal.</p>
     <div class="refeicoes">
       <div class="refeicao-card">
-        <div class="label">Caf&eacute; da Manh&atilde;</div>
-        <div class="valor" id="cafeDaManha">-</div>
+        <div class="label">Café da Manhã</div>
+        <div class="refeicao-kcal">
+          <input type="number" id="kcalCafe" min="0" step="1" aria-label="Kcal do café da manhã">
+          <span class="unidade">kcal</span>
+        </div>
+        <div class="refeicao-percentual" id="pctCafeValor">-</div>
+        <button class="btn-desfixar" id="desfixarCafe" type="button">Desfixar</button>
       </div>
       <div class="refeicao-card">
-        <div class="label">Almo&ccedil;o</div>
-        <div class="valor" id="almoco">-</div>
+        <div class="label">Almoço</div>
+        <div class="refeicao-kcal">
+          <input type="number" id="kcalAlmoco" min="0" step="1" aria-label="Kcal do almoço">
+          <span class="unidade">kcal</span>
+        </div>
+        <div class="refeicao-percentual" id="pctAlmocoValor">-</div>
+        <button class="btn-desfixar" id="desfixarAlmoco" type="button">Desfixar</button>
         <div class="refeicao-detalhes" id="almocoDetalhes"></div>
       </div>
       <div class="refeicao-card">
         <div class="label">Lanche</div>
-        <div class="valor" id="lanche">-</div>
+        <div class="refeicao-kcal">
+          <input type="number" id="kcalLanche" min="0" step="1" aria-label="Kcal do lanche">
+          <span class="unidade">kcal</span>
+        </div>
+        <div class="refeicao-percentual" id="pctLancheValor">-</div>
+        <button class="btn-desfixar" id="desfixarLanche" type="button">Desfixar</button>
       </div>
       <div class="refeicao-card">
         <div class="label">Jantar</div>
-        <div class="valor" id="jantar">-</div>
+        <div class="refeicao-kcal">
+          <input type="number" id="kcalJantar" min="0" step="1" aria-label="Kcal do jantar">
+          <span class="unidade">kcal</span>
+        </div>
+        <div class="refeicao-percentual" id="pctJantarValor">-</div>
+        <button class="btn-desfixar" id="desfixarJantar" type="button">Desfixar</button>
         <div class="refeicao-detalhes" id="jantarDetalhes"></div>
       </div>
     </div>
-    <div class="total-refeicoes">Total das refei&ccedil;&otilde;es: <span id="totalRefeicoes">-</span> kcal</div>
+    <div class="alerta" id="alertaRefeicoes"></div>
+    <div class="refeicoes-acoes">
+      <div class="total-refeicoes">Total das refeições: <span id="totalRefeicoes">-</span> kcal</div>
+      <button class="btn-reset-refeicoes" id="btnResetRefeicoes" type="button">Voltar à distribuição padrão (21/33/15/31)</button>
+    </div>
+
+    <div class="acoes">
+      <button class="btn-secundario" id="btnCopiar" type="button">Copiar resumo</button>
+      <button class="btn-secundario" id="btnImprimir" type="button">Imprimir</button>
+    </div>
+    <p class="hint" id="copiarHint"></p>
   </div>
+
+  <div class="section-title">Histórico de Peso</div>
+  <div class="grid historico-form">
+    <div class="field">
+      <label for="histData">Data</label>
+      <input type="date" id="histData">
+    </div>
+    <div class="field">
+      <label for="histPeso">Peso (kg)</label>
+      <input type="number" id="histPeso" min="20" max="400" step="0.1" placeholder="Ex: 84">
+    </div>
+  </div>
+  <div class="acoes historico-form">
+    <button class="btn-secundario" id="btnHistAdicionar" type="button">Registrar peso</button>
+    <button class="btn-secundario" id="btnHistUsar" type="button">Usar peso mais recente no cálculo</button>
+  </div>
+  <svg class="grafico" id="graficoPeso" viewBox="0 0 600 220" role="img" aria-label="Gráfico de evolução do peso"></svg>
+  <ul class="historico-lista" id="historicoLista"></ul>
+  <p class="vazio" id="historicoVazio">Nenhum peso registrado ainda.</p>
 </div>
 
 <script>
-function calcular() {
-  const sexo = document.getElementById('sexo').value;
-  const idade = parseFloat(document.getElementById('idade').value);
-  const peso = parseFloat(document.getElementById('peso').value);
-  const altura = parseFloat(document.getElementById('altura').value);
-  const fatorAtividade = parseFloat(document.getElementById('atividade').value);
-  const ajusteMeta = parseFloat(document.getElementById('meta').value);
+'use strict';
 
-  const erroEl = document.getElementById('erro');
-  const resultadosEl = document.getElementById('resultados');
+/* ===== Funções puras de cálculo (testáveis fora do navegador) ===== */
 
-  if (!idade || !peso || !altura || idade <= 0 || peso <= 0 || altura <= 0) {
-    erroEl.classList.add('show');
-    resultadosEl.classList.remove('show');
-    return;
-  }
-  erroEl.classList.remove('show');
-
-  // TMB (Mifflin-St Jeor):
-  // Homem: ARREDONDAR.PARA.CIMA((10*peso)+(6,25*altura)-(5*idade)+5;0)
-  // Mulher: ARREDONDAR.PARA.CIMA((10*peso)+(6,25*altura)-(5*idade)-161;0)
-  const ajusteSexo = (sexo === 'mulher') ? -161 : 5;
-  const tmb = Math.ceil((10 * peso) + (6.25 * altura) - (5 * idade) + ajusteSexo);
-
-  // GASTO CALORICO DIARIO TOTAL = ARREDONDAR.PARA.CIMA(TMB * fator;0)
-  const gastoTotal = Math.ceil(tmb * fatorAtividade);
-
-  // CALORIAS POR DIA = gastoTotal + ajuste da meta (-500, 0, +500)
-  const caloriasPorDia = gastoTotal + ajusteMeta;
-
-  // Distribui&ccedil;&atilde;o das refei&ccedil;&otilde;es (percentuais fixos, arredondados para cima)
-  const cafeDaManha = Math.ceil(caloriasPorDia * (21.201 / 100));
-  const almoco = Math.ceil(caloriasPorDia * (33.333 / 100));
-  const lanche = Math.ceil(caloriasPorDia * (15.135 / 100));
-  const jantar = Math.ceil(caloriasPorDia * (30.27 / 100));
-
-  // C&aacute;lculo dos pesos (gramas) para Almo&ccedil;o e Jantar
-  // Arroz: 19,09% | Feij&atilde;o: 13,63% | Carne: 18,18%
-  const arrozAlmoco = Math.ceil(almoco * 0.1909);
-  const feijaoAlmoco = Math.ceil(almoco * 0.1363);
-  const carneAlmoco = Math.ceil(almoco * 0.1818);
-
-  const arrozJantar = Math.ceil(jantar * 0.1909);
-  const feijaoJantar = Math.ceil(jantar * 0.1363);
-  const carneJantar = Math.ceil(jantar * 0.1818);
-
-  document.getElementById('tmb').textContent = tmb + ' kcal';
-  document.getElementById('gastoTotal').textContent = gastoTotal + ' kcal';
-  document.getElementById('caloriasPorDia').textContent = caloriasPorDia + ' kcal';
-  document.getElementById('cafeDaManha').textContent = cafeDaManha + ' kcal';
-  document.getElementById('almoco').textContent = almoco + ' kcal';
-  document.getElementById('lanche').textContent = lanche + ' kcal';
-  document.getElementById('jantar').textContent = jantar + ' kcal';
-  document.getElementById('totalRefeicoes').textContent = (cafeDaManha + almoco + lanche + jantar);
-
-  // Preenche os detalhes de Almo&ccedil;o e Jantar
-  document.getElementById('almocoDetalhes').innerHTML =
-    '<strong>Arroz:</strong> ' + arrozAlmoco + ' g<br>' +
-    '<strong>Feij&atilde;o:</strong> ' + feijaoAlmoco + ' g<br>' +
-    '<strong>Carne:</strong> ' + carneAlmoco + ' g';
-
-  document.getElementById('jantarDetalhes').innerHTML =
-    '<strong>Arroz:</strong> ' + arrozJantar + ' g<br>' +
-    '<strong>Feij&atilde;o:</strong> ' + feijaoJantar + ' g<br>' +
-    '<strong>Carne:</strong> ' + carneJantar + ' g';
-
-  resultadosEl.classList.add('show');
+// TMB por Mifflin-St Jeor, arredondada para cima (como no original)
+function calcularTMB(sexo, peso, altura, idade) {
+  var ajusteSexo = (sexo === 'mulher') ? -161 : 5;
+  return Math.ceil((10 * peso) + (6.25 * altura) - (5 * idade) + ajusteSexo);
 }
 
-// Calcula automaticamente ao carregar a p&aacute;gina com os valores padr&atilde;o
-window.onload = calcular;
+// Ajuste diário pelo ritmo: 1 kg ≈ 7700 kcal; ritmo kg/semana -> kcal/dia
+function ajustePorRitmo(meta, ritmo) {
+  if (meta === 'manter') return 0;
+  var kcalDia = Math.round(ritmo * 7700 / 7);
+  return (meta === 'perder') ? -kcalDia : kcalDia;
+}
+
+function calcularIMC(peso, alturaCm) {
+  var m = alturaCm / 100;
+  return peso / (m * m);
+}
+
+function classificarIMC(imc) {
+  if (imc < 18.5) return 'Abaixo do peso';
+  if (imc < 25) return 'Peso saudável';
+  if (imc < 30) return 'Sobrepeso';
+  if (imc < 35) return 'Obesidade grau I';
+  if (imc < 40) return 'Obesidade grau II';
+  return 'Obesidade grau III';
+}
+
+function faixaPesoSaudavel(alturaCm) {
+  var m = alturaCm / 100;
+  return { min: 18.5 * m * m, max: 24.9 * m * m };
+}
+
+// Distribui o total pelos percentuais somando exatamente o total
+// (método do maior resto). Percentuais são normalizados se não somarem 100.
+function distribuirRefeicoes(total, percentuais) {
+  var soma = percentuais.reduce(function (a, b) { return a + b; }, 0);
+  if (soma <= 0) return percentuais.map(function () { return 0; });
+  var exatos = percentuais.map(function (p) { return total * p / soma; });
+  var pisos = exatos.map(function (v) { return Math.floor(v); });
+  var resto = total - pisos.reduce(function (a, b) { return a + b; }, 0);
+  var ordem = exatos.map(function (v, i) { return { i: i, frac: v - Math.floor(v) }; })
+    .sort(function (a, b) { return b.frac - a.frac; });
+  for (var k = 0; k < resto; k++) pisos[ordem[k % ordem.length].i]++;
+  return pisos;
+}
+
+// Distribuição padrão das refeições quando nenhuma está fixada (soma 100)
+var PESOS_PADRAO_REFEICOES = [21, 33, 15, 31];
+
+// Distribui a meta entre as refeições respeitando as kcal fixadas.
+// - Refeição fixada mantém o valor; as livres dividem o restante na
+//   proporção padrão (21/33/15/31), somando exatamente a meta.
+// - Se a soma das fixadas passar da meta, as livres vão a zero e as
+//   fixadas são reduzidas proporcionalmente para fechar a meta
+//   (o excedente é devolvido para a tela avisar). Sem valor negativo.
+// - Se todas estiverem fixadas somando diferente da meta, os valores
+//   são ajustados proporcionalmente para fechar a meta.
+// Devolve valores inteiros somando a meta e o percentual que cada
+// refeição representa da meta (1 casa decimal; a soma exibida pode
+// fechar em 99,9% ou 100,1% pelo arredondamento de cada um).
+function distribuirRefeicoesFixadas(total, fixadas, pesosPadrao) {
+  var pesos = pesosPadrao || PESOS_PADRAO_REFEICOES;
+  total = Math.max(0, Math.round(total) || 0);
+  var fix = fixadas.map(function (v) {
+    return (v === null || v === undefined || isNaN(v) || v < 0)
+      ? null : Math.round(v);
+  });
+  var somaFixadas = fix.reduce(function (a, v) { return a + (v || 0); }, 0);
+  var livres = [];
+  fix.forEach(function (v, i) { if (v === null) livres.push(i); });
+  var valores = fix.map(function () { return 0; });
+  var ajustado = false;
+
+  if (total > 0) {
+    if (somaFixadas > total) {
+      // Excedente: livres zeradas, fixadas reduzidas proporcionalmente
+      valores = distribuirRefeicoes(total, fix.map(function (v) { return v || 0; }));
+      ajustado = true;
+    } else if (livres.length === 0) {
+      if (somaFixadas === total) {
+        valores = fix.slice();
+      } else if (somaFixadas > 0) {
+        valores = distribuirRefeicoes(total, fix);
+        ajustado = true;
+      } else {
+        valores = distribuirRefeicoes(total, pesos);
+        ajustado = true;
+      }
+    } else {
+      fix.forEach(function (v, i) { if (v !== null) valores[i] = v; });
+      var restante = total - somaFixadas;
+      var pesosLivres = livres.map(function (i) { return pesos[i]; });
+      var parteLivre = distribuirRefeicoes(restante, pesosLivres);
+      livres.forEach(function (idx, k) { valores[idx] = parteLivre[k]; });
+    }
+  } else if (somaFixadas > 0) {
+    ajustado = true;
+  }
+
+  // Percentual de cada refeição sobre a meta, arredondado a 1 casa
+  var percentuais = valores.map(function (v) {
+    return total > 0 ? Math.round(v * 1000 / total) / 10 : 0;
+  });
+
+  return {
+    valores: valores,
+    percentuais: percentuais,
+    somaFixadas: somaFixadas,
+    excedente: Math.max(0, somaFixadas - total),
+    diferencaFixadas: somaFixadas - total,
+    todasFixadas: livres.length === 0,
+    ajustado: ajustado
+  };
+}
+
+// Tempo até o peso alvo, em semanas (null se não fizer sentido)
+function semanasAteAlvo(peso, pesoAlvo, meta, ritmo) {
+  if (!pesoAlvo || meta === 'manter' || ritmo <= 0) return null;
+  var diff = (meta === 'perder') ? (peso - pesoAlvo) : (pesoAlvo - peso);
+  if (diff <= 0) return null;
+  return diff / ritmo;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    calcularTMB: calcularTMB, ajustePorRitmo: ajustePorRitmo,
+    calcularIMC: calcularIMC, classificarIMC: classificarIMC,
+    faixaPesoSaudavel: faixaPesoSaudavel,
+    distribuirRefeicoes: distribuirRefeicoes,
+    distribuirRefeicoesFixadas: distribuirRefeicoesFixadas,
+    PESOS_PADRAO_REFEICOES: PESOS_PADRAO_REFEICOES,
+    semanasAteAlvo: semanasAteAlvo
+  };
+}
+
+/* ===== Interface (só no navegador) ===== */
+if (typeof document !== 'undefined') {
+  var CAMPOS = ['sexo', 'idade', 'peso', 'altura', 'atividade', 'meta', 'ritmo',
+    'pesoAlvo'];
+  // Refeições: campo de kcal editável, percentual exibido e botão de desfixar
+  var REFEICOES = [
+    { kcal: 'kcalCafe', pct: 'pctCafeValor', desfixar: 'desfixarCafe' },
+    { kcal: 'kcalAlmoco', pct: 'pctAlmocoValor', desfixar: 'desfixarAlmoco' },
+    { kcal: 'kcalLanche', pct: 'pctLancheValor', desfixar: 'desfixarLanche' },
+    { kcal: 'kcalJantar', pct: 'pctJantarValor', desfixar: 'desfixarJantar' }
+  ];
+  // Kcal fixadas por refeição (null = livre, segue a distribuição padrão)
+  var refeicoesFixadas = [null, null, null, null];
+  var CHAVE_DADOS = 'calculadora-calorias-dados';
+  var CHAVE_HISTORICO = 'calculadora-calorias-historico-peso';
+  var ultimoResumo = '';
+
+  function el(id) { return document.getElementById(id); }
+  function fmt(n, casas) {
+    return n.toLocaleString('pt-BR', {
+      minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0
+    });
+  }
+
+  function salvarDados() {
+    try {
+      var dados = {};
+      CAMPOS.forEach(function (id) { dados[id] = el(id).value; });
+      dados.refeicoesFixadas = refeicoesFixadas;
+      localStorage.setItem(CHAVE_DADOS, JSON.stringify(dados));
+    } catch (e) { /* localStorage indisponível: segue sem salvar */ }
+  }
+
+  function restaurarDados() {
+    try {
+      var dados = JSON.parse(localStorage.getItem(CHAVE_DADOS) || 'null');
+      if (!dados) return;
+      CAMPOS.forEach(function (id) {
+        if (dados[id] !== undefined && dados[id] !== '') el(id).value = dados[id];
+      });
+      if (Array.isArray(dados.refeicoesFixadas)) {
+        refeicoesFixadas = [0, 1, 2, 3].map(function (i) {
+          var v = dados.refeicoesFixadas[i];
+          return (typeof v === 'number' && isFinite(v) && v >= 0)
+            ? Math.round(v) : null;
+        });
+      }
+    } catch (e) { /* ignora dados inválidos */ }
+  }
+
+  function validar(idade, peso, altura) {
+    var erros = [];
+    if (!idade || idade < 5 || idade > 110) erros.push('idade entre 5 e 110 anos');
+    if (!peso || peso < 20 || peso > 400) erros.push('peso entre 20 e 400 kg');
+    if (!altura || altura < 80 || altura > 250) erros.push('altura entre 80 e 250 cm');
+    return erros;
+  }
+
+  // Almoço/jantar: gramas de arroz, feijão e carne como no original
+  // (19,09%, 13,63% e 18,18% das kcal da refeição, arredondado para cima)
+  function detalhesPrato(kcal) {
+    var arroz = Math.ceil(kcal * 0.1909);
+    var feijao = Math.ceil(kcal * 0.1363);
+    var carne = Math.ceil(kcal * 0.1818);
+    return {
+      texto: '<strong>Arroz:</strong> ' + arroz + ' g<br>' +
+        '<strong>Feijão:</strong> ' + feijao + ' g<br>' +
+        '<strong>Carne:</strong> ' + carne + ' g',
+      arroz: arroz, feijao: feijao, carne: carne
+    };
+  }
+
+  function calcular(forcarRefeicoes) {
+    var sexo = el('sexo').value;
+    var idade = parseFloat(el('idade').value);
+    var peso = parseFloat(el('peso').value);
+    var altura = parseFloat(el('altura').value);
+    var fator = parseFloat(el('atividade').value);
+    var meta = el('meta').value;
+    var ritmo = parseFloat(el('ritmo').value);
+    var pesoAlvo = parseFloat(el('pesoAlvo').value);
+
+    el('ritmo').disabled = (meta === 'manter');
+    el('ritmoHint').textContent = (meta === 'manter')
+      ? 'Sem ritmo: meta é manter o peso.'
+      : 'Equivale a ' + fmt(Math.abs(ajustePorRitmo(meta, ritmo))) + ' kcal/dia de ' +
+        (meta === 'perder' ? 'déficit.' : 'superávit.');
+
+    var erros = validar(idade, peso, altura);
+    if (erros.length) {
+      el('erro').textContent = 'Confira: ' + erros.join('; ') + '.';
+      el('erro').classList.add('show');
+      el('resultados').classList.remove('show');
+      return;
+    }
+    el('erro').classList.remove('show');
+    salvarDados();
+
+    var tmb = calcularTMB(sexo, peso, altura, idade);
+    var gastoTotal = Math.ceil(tmb * fator);
+    var ajuste = ajustePorRitmo(meta, ritmo);
+    var caloriasPorDia = gastoTotal + ajuste;
+
+    var imc = calcularIMC(peso, altura);
+    var faixa = faixaPesoSaudavel(altura);
+    var semanas = semanasAteAlvo(peso, pesoAlvo, meta, ritmo);
+
+    var distribuicao = distribuirRefeicoesFixadas(caloriasPorDia, refeicoesFixadas);
+    var refeicoes = distribuicao.valores;
+    var cafe = refeicoes[0], almoco = refeicoes[1], lanche = refeicoes[2], jantar = refeicoes[3];
+    var pratoAlmoco = detalhesPrato(almoco);
+    var pratoJantar = detalhesPrato(jantar);
+
+    el('tmb').textContent = fmt(tmb) + ' kcal';
+    el('gastoTotal').textContent = fmt(gastoTotal) + ' kcal';
+    el('caloriasPorDia').textContent = fmt(caloriasPorDia) + ' kcal';
+    el('ajusteDetalhe').textContent = (ajuste === 0)
+      ? 'Manutenção, sem déficit nem superávit.'
+      : (ajuste < 0 ? 'Déficit de ' : 'Superávit de ') + fmt(Math.abs(ajuste)) +
+        ' kcal/dia (' + fmt(ritmo, 2) + ' kg/semana).';
+    el('imc').textContent = fmt(imc, 1);
+    el('imcDetalhe').textContent = classificarIMC(imc) + '.';
+    el('faixaPeso').textContent = fmt(faixa.min, 1) + ' – ' + fmt(faixa.max, 1) + ' kg';
+    if (semanas) {
+      var meses = semanas * 7 / 30.44;
+      el('tempoAlvo').textContent = '≈ ' + fmt(Math.ceil(semanas)) + ' semanas';
+      el('tempoAlvoDetalhe').textContent = 'Cerca de ' + fmt(meses, 1) +
+        ' meses no ritmo escolhido, de ' + fmt(peso, 1) + ' kg para ' + fmt(pesoAlvo, 1) + ' kg.';
+    } else {
+      el('tempoAlvo').textContent = '-';
+      el('tempoAlvoDetalhe').textContent = pesoAlvo
+        ? 'O peso alvo não combina com a meta escolhida.'
+        : 'Informe um peso alvo para estimar.';
+    }
+
+    // Refeições: kcal editáveis, percentual da meta e estado de fixação.
+    // Não sobrescreve o campo que a pessoa está editando (exceto ao forçar,
+    // por exemplo ao confirmar a edição, desfixar ou voltar ao padrão).
+    REFEICOES.forEach(function (ref, i) {
+      var campo = el(ref.kcal);
+      if (forcarRefeicoes || document.activeElement !== campo) {
+        campo.value = refeicoes[i];
+      }
+      el(ref.pct).textContent = fmt(distribuicao.percentuais[i], 1) + '% da meta' +
+        (refeicoesFixadas[i] !== null ? ' · fixada' : '');
+      el(ref.desfixar).classList.toggle('show', refeicoesFixadas[i] !== null);
+    });
+    el('almocoDetalhes').innerHTML = pratoAlmoco.texto;
+    el('jantarDetalhes').innerHTML = pratoJantar.texto;
+    el('totalRefeicoes').textContent = fmt(cafe + almoco + lanche + jantar);
+
+    var alerta = el('alertaRefeicoes');
+    if (distribuicao.excedente > 0) {
+      alerta.textContent = 'Atenção: as refeições fixadas somam ' +
+        fmt(distribuicao.somaFixadas) + ' kcal, ' + fmt(distribuicao.excedente) +
+        ' kcal acima da meta de ' + fmt(caloriasPorDia) + ' kcal. As refeições ' +
+        'não fixadas foram zeradas e as fixadas, reduzidas proporcionalmente ' +
+        'para o total fechar a meta. Desfixe alguma refeição ou reduza as kcal ' +
+        'fixadas para voltar aos valores escolhidos.';
+      alerta.classList.add('show');
+    } else if (distribuicao.todasFixadas && distribuicao.diferencaFixadas !== 0) {
+      alerta.textContent = 'Atenção: todas as refeições estão fixadas, somando ' +
+        fmt(distribuicao.somaFixadas) + ' kcal, diferente da meta de ' +
+        fmt(caloriasPorDia) + ' kcal. Os valores foram ajustados ' +
+        'proporcionalmente para o total fechar a meta. Desfixe uma refeição ' +
+        'ou volte à distribuição padrão.';
+      alerta.classList.add('show');
+    } else {
+      alerta.classList.remove('show');
+    }
+
+    function linhaRefeicao(nome, kcal, indice, prato) {
+      var linha = nome + ': ' + fmt(kcal) + ' kcal (' +
+        fmt(distribuicao.percentuais[indice], 1) + '% da meta)';
+      if (prato) {
+        linha += ' (arroz ' + prato.arroz + ' g, feijão ' + prato.feijao +
+          ' g, carne ' + prato.carne + ' g)';
+      }
+      return linha;
+    }
+    ultimoResumo =
+      'Calculadora de Calorias\n' +
+      'TMB: ' + fmt(tmb) + ' kcal · Gasto diário: ' + fmt(gastoTotal) +
+      ' kcal · Meta: ' + fmt(caloriasPorDia) + ' kcal/dia\n' +
+      'IMC: ' + fmt(imc, 1) + ' (' + classificarIMC(imc) + ') · Faixa saudável: ' +
+      fmt(faixa.min, 1) + '–' + fmt(faixa.max, 1) + ' kg\n' +
+      linhaRefeicao('Café da manhã', cafe, 0, null) + '\n' +
+      linhaRefeicao('Almoço', almoco, 1, pratoAlmoco) + '\n' +
+      linhaRefeicao('Lanche', lanche, 2, null) + '\n' +
+      linhaRefeicao('Jantar', jantar, 3, pratoJantar);
+
+    el('resultados').classList.add('show');
+  }
+
+  /* ===== Histórico de peso ===== */
+  function lerHistorico() {
+    try {
+      var h = JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || '[]');
+      return Array.isArray(h) ? h : [];
+    } catch (e) { return []; }
+  }
+  function salvarHistorico(h) {
+    try { localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(h)); } catch (e) {}
+  }
+
+  function desenharGrafico(h) {
+    var svg = el('graficoPeso');
+    if (h.length < 2) { svg.classList.remove('show'); svg.innerHTML = ''; return; }
+    var W = 600, H = 220, pad = 36;
+    var pesos = h.map(function (r) { return r.peso; });
+    var min = Math.min.apply(null, pesos), max = Math.max.apply(null, pesos);
+    if (max - min < 1) { max += 0.5; min -= 0.5; }
+    var pontos = h.map(function (r, i) {
+      var x = pad + (W - 2 * pad) * i / (h.length - 1);
+      var y = H - pad - (H - 2 * pad) * (r.peso - min) / (max - min);
+      return { x: x, y: y, r: r };
+    });
+    var linha = pontos.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+    var circulos = pontos.map(function (p) {
+      return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) +
+        '" r="4" fill="#2a5298"><title>' + p.r.data + ': ' + fmt(p.r.peso, 1) + ' kg</title></circle>';
+    }).join('');
+    svg.innerHTML =
+      '<line x1="' + pad + '" y1="' + (H - pad) + '" x2="' + (W - pad) + '" y2="' + (H - pad) + '" stroke="#d0d7e2"/>' +
+      '<text x="4" y="' + (pad - 8) + '" font-size="12" fill="#666">' + fmt(max, 1) + ' kg</text>' +
+      '<text x="4" y="' + (H - pad + 16) + '" font-size="12" fill="#666">' + fmt(min, 1) + ' kg</text>' +
+      '<polyline points="' + linha + '" fill="none" stroke="#2a5298" stroke-width="2.5"/>' + circulos;
+    svg.classList.add('show');
+  }
+
+  function renderHistorico() {
+    var h = lerHistorico().slice().sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+    var lista = el('historicoLista');
+    lista.innerHTML = '';
+    el('historicoVazio').style.display = h.length ? 'none' : 'block';
+    h.slice().reverse().forEach(function (r) {
+      var li = document.createElement('li');
+      var dataFmt = r.data.split('-').reverse().join('/');
+      li.innerHTML = '<span>' + dataFmt + ' — <strong>' + fmt(r.peso, 1) + ' kg</strong></span>';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-apagar';
+      btn.textContent = 'Apagar';
+      btn.addEventListener('click', function () {
+        salvarHistorico(lerHistorico().filter(function (x) {
+          return !(x.data === r.data && x.peso === r.peso);
+        }));
+        renderHistorico();
+      });
+      li.appendChild(btn);
+      lista.appendChild(li);
+    });
+    desenharGrafico(h);
+  }
+
+  function iniciar() {
+    restaurarDados();
+    CAMPOS.forEach(function (id) {
+      el(id).addEventListener('input', function () { calcular(false); });
+      el(id).addEventListener('change', function () { calcular(false); });
+    });
+    el('btnCalcular').addEventListener('click', function () { calcular(true); });
+
+    // Editar as kcal de uma refeição fixa aquela refeição; as livres se
+    // redistribuem. Limpar o campo e sair dele desfixa a refeição.
+    var timerRefeicao = null;
+    REFEICOES.forEach(function (ref, i) {
+      var campo = el(ref.kcal);
+      campo.addEventListener('input', function () {
+        var valor = parseFloat(campo.value);
+        if (campo.value === '' || isNaN(valor) || valor < 0) return;
+        refeicoesFixadas[i] = Math.round(valor);
+        salvarDados();
+        clearTimeout(timerRefeicao);
+        timerRefeicao = setTimeout(function () { calcular(false); }, 400);
+      });
+      campo.addEventListener('change', function () {
+        clearTimeout(timerRefeicao);
+        var valor = parseFloat(campo.value);
+        refeicoesFixadas[i] = (campo.value === '' || isNaN(valor) || valor < 0)
+          ? null : Math.round(valor);
+        salvarDados();
+        calcular(true);
+      });
+      el(ref.desfixar).addEventListener('click', function () {
+        refeicoesFixadas[i] = null;
+        salvarDados();
+        calcular(true);
+      });
+    });
+    el('btnResetRefeicoes').addEventListener('click', function () {
+      refeicoesFixadas = [null, null, null, null];
+      salvarDados();
+      calcular(true);
+    });
+
+    el('btnCopiar').addEventListener('click', function () {
+      function ok() { el('copiarHint').textContent = 'Resumo copiado.'; }
+      function falhou() { el('copiarHint').textContent = 'Não foi possível copiar automaticamente.'; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ultimoResumo).then(ok, falhou);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = ultimoResumo;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { falhou(); }
+        document.body.removeChild(ta);
+      }
+    });
+    el('btnImprimir').addEventListener('click', function () { window.print(); });
+
+    var hoje = new Date();
+    el('histData').value = hoje.toISOString().slice(0, 10);
+    el('histPeso').value = el('peso').value;
+    el('btnHistAdicionar').addEventListener('click', function () {
+      var data = el('histData').value;
+      var peso = parseFloat(el('histPeso').value);
+      if (!data || !peso || peso < 20 || peso > 400) {
+        el('historicoVazio').textContent = 'Informe uma data e um peso entre 20 e 400 kg.';
+        el('historicoVazio').style.display = 'block';
+        return;
+      }
+      var h = lerHistorico().filter(function (x) { return x.data !== data; });
+      h.push({ data: data, peso: peso });
+      salvarHistorico(h);
+      renderHistorico();
+    });
+    el('btnHistUsar').addEventListener('click', function () {
+      var h = lerHistorico().slice().sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+      if (!h.length) return;
+      el('peso').value = h[h.length - 1].peso;
+      calcular();
+    });
+
+    renderHistorico();
+    calcular();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciar);
+  } else {
+    iniciar();
+  }
+}
 </script>
 </body>
 </html>
