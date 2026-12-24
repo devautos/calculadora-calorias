@@ -1,10 +1,17 @@
 'use strict';
 // Service worker: guarda só os arquivos da própria página (uso offline e instalação).
-var CACHE = 'calculadora-calorias-v1';
+var CACHE = 'calculadora-calorias-v2';
 var ARQUIVOS = [
   './',
   './index.html',
+  './comum.js',
   './manifest.webmanifest',
+  './pc/',
+  './pc/index.html',
+  './pc/manifest.webmanifest',
+  './mobile/',
+  './mobile/index.html',
+  './mobile/manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
   './icon-512.png'
